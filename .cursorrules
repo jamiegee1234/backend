@@ -1,0 +1,54 @@
+# Cursor AI Rules for Sports Manager Game
+
+## Project Overview
+This is a Sports Manager Game with a React 18 + TypeScript frontend and Node.js + Express.js backend. The project includes fight simulation engines, career management, and various game systems.
+
+## Architecture
+- **Frontend**: React 18 + TypeScript + Tailwind CSS
+- **Backend**: Node.js + Express.js + TypeScript + Prisma ORM + PostgreSQL
+- **Game Engine**: Custom fight simulation and career progression systems
+- **Database**: PostgreSQL with Prisma schema
+
+## Key Directories
+- `/app` - Next.js frontend pages
+- `/components` - React components (UI, game-specific, etc.)
+- `/lib/game` - Game engine and simulation logic
+- `/backend` - Express.js backend API
+- `/jgp-game-engine` - Standalone game engine showcase
+
+## Development Guidelines
+1. **TypeScript**: Use strict typing, avoid `any`
+2. **Components**: Follow React functional component patterns
+3. **Styling**: Use Tailwind CSS classes
+4. **State Management**: Use React hooks and context
+5. **API**: RESTful endpoints with proper error handling
+6. **Database**: Use Prisma for all database operations
+
+## Code Style
+- Use meaningful variable and function names
+- Add JSDoc comments for complex functions
+- Follow ESLint rules
+- Use consistent formatting (Prettier)
+
+## Testing
+- Write unit tests for utility functions
+- Test API endpoints
+- Validate game logic
+
+## Security
+- Validate all inputs with Zod schemas
+- Use JWT for authentication
+- Implement proper role-based access control
+- Sanitize database queries
+
+## Performance
+- Optimize React components with useMemo/useCallback
+- Implement proper database indexing
+- Use efficient algorithms for game calculations
+- Cache frequently accessed data
+
+## Integration Points
+- Frontend connects to backend via REST API
+- Game engine integrates with database via services
+- Real-time updates via WebSocket/Socket.io
+- File uploads for fighter images and documents
