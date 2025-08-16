@@ -1,0 +1,5 @@
+{
+  "name": "JGP Dreamworld Narrative Engine",
+  "description": "An interactive dashboard that simulates a lucid-dream narrative engine for a management game. It uses AI to generate branching storylines, dream sequences, and story events based on player progress.",
+  "requestFramePermissions": []
+}

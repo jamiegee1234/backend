@@ -1,0 +1,306 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  role      UserRole @default(OBSERVER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  fighters Fighter[]
+  events   Event[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  PROMOTER
+  FIGHTER
+  OBSERVER
+  ADMIN
+}
+
+model Fighter {
+  id             String   @id @default(uuid())
+  name           String
+  age            Int
+  nationality    String
+  weightClass    WeightClass
+  height         Float? // in cm
+  reach          Float? // in cm
+  record         Json    // { wins: number, losses: number, draws: number, kos: number }
+  isRetired      Boolean @default(false)
+  isActive       Boolean @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  userId         String?
+  user           User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  attributes     FighterAttributes?
+  medicalHistory MedicalRecord[]
+  team           Team?
+  events         EventFighter[]
+  morale         Int     @default(50)
+
+  @@map("fighters")
+}
+
+enum WeightClass {
+  STRAWWEIGHT
+  FLYWEIGHT
+  BANTAMWEIGHT
+  FEATHERWEIGHT
+  LIGHTWEIGHT
+  WELTERWEIGHT
+  MIDDLEWEIGHT
+  LIGHT_HEAVYWEIGHT
+  HEAVYWEIGHT
+  SUPER_HEAVYWEIGHT
+}
+
+model FighterAttributes {
+  id             String   @id @default(uuid())
+  fighterId      String   @unique
+  fighter        Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  
+  // Technical skills (1-100)
+  technical      Json     // { punching: number, kicking: number, grappling: number, footwork: number }
+  
+  // Mental attributes (1-100)
+  mental         Json     // { confidence: number, focus: number, aggression: number, discipline: number }
+  
+  // Physical attributes (1-100)
+  physical       Json     // { strength: number, speed: number, endurance: number, reflexes: number }
+  
+  // Special attributes
+  cutResistance  Int      @default(50) // 1-100 scale
+  chin          Int      @default(50) // 1-100 scale
+  recovery      Int      @default(50) // 1-100 scale
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("fighter_attributes")
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  fighterId String  @unique
+  fighter   Fighter @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  
+  trainer   String
+  cutman    String
+  style     String  // e.g., "Boxer", "Brawler", "Counter-puncher"
+  loyalty   Int     @default(50) // 1-100 scale
+  experience Int    @default(0)  // years of experience
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("teams")
+}
+
+model Event {
+  id            String      @id @default(uuid())
+  name          String
+  date          DateTime
+  venue         String
+  city          String
+  country       String
+  status        EventStatus @default(SCHEDULED)
+  sanctioning   String      // e.g., "WBC", "WBA", "IBF"
+  maxWeight     Float?      // in kg
+  minWeight     Float?      // in kg
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  // Relations
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  refereeId     String?
+  referee       Referee?    @relation(fields: [refereeId], references: [id])
+  fighters      EventFighter[]
+  timeline      FightTimelineEvent[]
+  result        Json?       // fight results and statistics
+
+  @@map("events")
+}
+
+enum EventStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  POSTPONED
+}
+
+model EventFighter {
+  id        String   @id @default(uuid())
+  eventId   String
+  fighterId String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fighter   Fighter @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  
+  weight    Float?  // weigh-in weight
+  odds      Float?  // betting odds
+  isWinner  Boolean?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, fighterId])
+  @@map("event_fighters")
+}
+
+model Referee {
+  id               String   @id @default(uuid())
+  name             String
+  leniency         Int      @default(50) // 1-100 scale (50 = neutral)
+  foulsStrictness  Int      @default(50) // 1-100 scale (50 = neutral)
+  experience       Int      @default(0)  // years of experience
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  events           Event[]
+
+  @@map("referees")
+}
+
+model FightTimelineEvent {
+  id         String   @id @default(uuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  time       Int      // Seconds from event start
+  type       TimelineEventType
+  title      String
+  description String?
+  effect     Json?    // Effects on fighters, morale, etc.
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("fight_timeline_events")
+}
+
+enum TimelineEventType {
+  PRESS_CONFERENCE
+  WEIGH_IN
+  MEDICAL_CHECK
+  DRUG_TEST
+  TRAINING_SESSION
+  INTERVIEW
+  FAN_MEETING
+  RING_WALK
+  FIGHT_START
+  ROUND_START
+  ROUND_END
+  FIGHT_END
+  POST_FIGHT_INTERVIEW
+  AWARD_CEREMONY
+}
+
+model MedicalRecord {
+  id          String   @id @default(uuid())
+  fighterId   String
+  fighter     Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  
+  type        MedicalRecordType
+  severity    Int      // 1-100 scale
+  description String
+  date        DateTime
+  isResolved  Boolean  @default(false)
+  resolvedAt  DateTime?
+  
+  // Medical details
+  diagnosis   String?
+  treatment   String?
+  recoveryTime Int?    // days
+  restrictions Json?   // training/fighting restrictions
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("medical_records")
+}
+
+enum MedicalRecordType {
+  CUT
+  FRACTURE
+  CONCUSSION
+  SPRAIN
+  STRAIN
+  SUSPENSION
+  DRUG_TEST_FAILURE
+  WEIGHT_MISS
+  OTHER
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String?
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  message     String
+  title       String?
+  priority    NotificationPriority @default(MEDIUM)
+  type        NotificationType
+  read        Boolean          @default(false)
+  linkedEvent String?
+  linkedFighter String?
+  
+  // Metadata
+  expiresAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("notifications")
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum NotificationType {
+  WEIGHT_MISS
+  MEDICAL_ISSUE
+  DRUG_TEST
+  SUSPENSION
+  TRAINER_WARNING
+  FIGHT_UPDATE
+  SYSTEM_ALERT
+  ACHIEVEMENT
+  OTHER
+}
+
+// Indexes for performance
+model _prisma_migrations {
+  id                String   @id
+  checksum          String
+  finished_at       DateTime?
+  migration_name    String
+  logs              String?
+  rolled_back_at    DateTime?
+  started_at        DateTime   @default(now())
+  applied_steps_count Int
+}

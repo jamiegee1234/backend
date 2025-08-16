@@ -1,0 +1,5 @@
+{
+  "name": "JGP Hype Engine",
+  "description": "A Media & Reputation Engine to generate headlines, track promoter reputation, and simulate fan sentiment for combat sports events. Keeps the hype alive by simulating media outputs based on fight results.",
+  "requestFramePermissions": []
+}
