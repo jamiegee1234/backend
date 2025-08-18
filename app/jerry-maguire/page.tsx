@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { JGPGameEngine } from "@/lib/game/JGPGameEngine"
+// import { JGPGameEngine } from "@/lib/game/JGPGameEngine"
 import { AgentDashboard } from "@/components/jerry-maguire/AgentDashboard"
 import { ClientManagement } from "@/components/jerry-maguire/ClientManagement"
 import { ContractNegotiation } from "@/components/jerry-maguire/ContractNegotiation"
