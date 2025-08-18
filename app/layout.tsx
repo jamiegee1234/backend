@@ -2,13 +2,12 @@ import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { AuthProvider } from "@/components/auth/AuthProvider"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Aberdeen Life - Open World Life Simulation",
-  description: "An immersive open-world life simulation game set in Aberdeen",
+  title: "Sports Manager Game",
+  description: "Manage your fighters and build a championship team",
 }
 
 export default function RootLayout({
@@ -25,9 +24,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider>
-            {children}
-          </AuthProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

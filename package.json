@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@eslint/js": "latest",
+    "@google/genai": "^1.14.0",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "latest",
     "@radix-ui/react-alert-dialog": "latest",
@@ -74,6 +75,7 @@
     "terser": "latest",
     "tsx": "latest",
     "typescript-eslint": "latest",
+    "ulid": "^3.0.1",
     "vaul": "latest",
     "vite": "latest",
     "yaml": "latest",
