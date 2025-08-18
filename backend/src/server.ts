@@ -20,6 +20,8 @@ import medicalRoutes from './routes/medical'
 import notificationRoutes from './routes/notifications'
 import userRoutes from './routes/users'
 import timelineRoutes from './routes/timeline'
+import fightRoutes from './routes/fights'
+import tournamentRoutes from './routes/tournaments'
 
 // Import services
 import { NotificationService } from './services/NotificationService'
@@ -105,6 +107,8 @@ app.use('/api/medical', medicalRoutes)
 app.use('/api/notifications', notificationRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/timeline', timelineRoutes)
+app.use('/api/fights', fightRoutes)
+app.use('/api/tournaments', tournamentRoutes)
 
 // WebSocket connection handling
 io.on('connection', (socket) => {
