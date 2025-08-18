@@ -9,40 +9,39 @@ import {
 import { createError, notFound } from '../middleware/errorHandler'
 
 export class FighterService {
-  async getFighters(filters: FighterFilters): Promise<PaginatedResponse<Fighter>> {
+  async getFighters(filters: FighterFilters, page: number = 1, limit: number = 20): Promise<PaginatedResponse<any>> {
     try {
-      const { page = 1, limit = 20, ...filterOptions } = filters
       const skip = (page - 1) * limit
 
       // Build where clause for filtering
       const where: any = {}
       
-      if (filterOptions.weightClass) {
-        where.weightClass = filterOptions.weightClass
+      if (filters.weightClass) {
+        where.weightClass = filters.weightClass
       }
       
-      if (filterOptions.nationality) {
-        where.nationality = filterOptions.nationality
+      if (filters.nationality) {
+        where.nationality = filters.nationality
       }
       
-      if (filterOptions.isActive !== undefined) {
-        where.isActive = filterOptions.isActive
+      if (filters.isActive !== undefined) {
+        where.isActive = filters.isActive
       }
       
-      if (filterOptions.isRetired !== undefined) {
-        where.isRetired = filterOptions.isRetired
+      if (filters.isRetired !== undefined) {
+        where.isRetired = filters.isRetired
       }
       
-      if (filterOptions.minAge || filterOptions.maxAge) {
+      if (filters.minAge || filters.maxAge) {
         where.age = {}
-        if (filterOptions.minAge) where.age.gte = filterOptions.minAge
-        if (filterOptions.maxAge) where.age.lte = filterOptions.maxAge
+        if (filters.minAge) where.age.gte = filters.minAge
+        if (filters.maxAge) where.age.lte = filters.maxAge
       }
       
-      if (filterOptions.minMorale || filterOptions.maxMorale) {
+      if (filters.minMorale || filters.maxMorale) {
         where.morale = {}
-        if (filterOptions.minMorale) where.morale.gte = filterOptions.minMorale
-        if (filterOptions.maxMorale) where.morale.lte = filterOptions.maxMorale
+        if (filters.minMorale) where.morale.gte = filters.minMorale
+        if (filters.maxMorale) where.morale.lte = filters.maxMorale
       }
 
       // Get total count for pagination
@@ -74,7 +73,7 @@ export class FighterService {
       const totalPages = Math.ceil(total / limit)
 
       return {
-        data: fighters as Fighter[],
+        data: fighters as any,
         pagination: {
           page,
           limit,
@@ -90,16 +89,15 @@ export class FighterService {
   async searchFighters(
     search: string, 
     options: { page: number; limit: number; sortBy?: string; sortOrder?: 'asc' | 'desc' }
-  ): Promise<PaginatedResponse<Fighter>> {
+  ): Promise<PaginatedResponse<any>> {
     try {
       const { page = 1, limit = 20, sortBy = 'name', sortOrder = 'asc' } = options
       const skip = (page - 1) * limit
 
       const where = {
         OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { nationality: { contains: search, mode: 'insensitive' } },
-          { team: { style: { contains: search, mode: 'insensitive' } } }
+          { name: { contains: search, mode: 'insensitive' as any } },
+          { nationality: { contains: search, mode: 'insensitive' as any } },
         ]
       }
 
@@ -130,7 +128,7 @@ export class FighterService {
       const totalPages = Math.ceil(total / limit)
 
       return {
-        data: fighters as Fighter[],
+        data: fighters as any,
         pagination: {
           page,
           limit,
@@ -143,7 +141,7 @@ export class FighterService {
     }
   }
 
-  async getFighterById(id: string): Promise<Fighter | null> {
+  async getFighterById(id: string): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.findUnique({
         where: { id },
@@ -162,13 +160,13 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
+      return fighter
     } catch (error) {
       throw createError('Failed to fetch fighter', 500)
     }
   }
 
-  async getFighterProfile(id: string): Promise<Fighter | null> {
+  async getFighterProfile(id: string): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.findUnique({
         where: { id },
@@ -187,7 +185,7 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
+      return fighter
     } catch (error) {
       throw createError('Failed to fetch fighter profile', 500)
     }
@@ -246,7 +244,7 @@ export class FighterService {
     }
   }
 
-  async createFighter(data: CreateFighterRequest): Promise<Fighter> {
+  async createFighter(data: CreateFighterRequest): Promise<any> {
     try {
       const fighter = await prisma.fighter.create({
         data: {
@@ -261,7 +259,7 @@ export class FighterService {
           isActive: true,
           morale: 75, // Default morale
           attributes: {
-            create: data.attributes
+            create: data.attributes as any
           },
           ...(data.team && {
             team: {
@@ -275,13 +273,13 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
+      return fighter
     } catch (error) {
       throw createError('Failed to create fighter', 500)
     }
   }
 
-  async updateFighter(id: string, data: UpdateFighterRequest): Promise<Fighter | null> {
+  async updateFighter(id: string, data: UpdateFighterRequest): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.update({
         where: { id },
@@ -292,8 +290,8 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
-    } catch (error) {
+      return fighter
+    } catch (error: any) {
       if (error.code === 'P2025') {
         throw notFound('Fighter')
       }
@@ -301,7 +299,7 @@ export class FighterService {
     }
   }
 
-  async updateFighterMorale(id: string, morale: number): Promise<Fighter | null> {
+  async updateFighterMorale(id: string, morale: number): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.update({
         where: { id },
@@ -312,8 +310,8 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
-    } catch (error) {
+      return fighter
+    } catch (error: any) {
       if (error.code === 'P2025') {
         throw notFound('Fighter')
       }
@@ -321,7 +319,7 @@ export class FighterService {
     }
   }
 
-  async updateFighterAttributes(id: string, attributes: any): Promise<Fighter | null> {
+  async updateFighterAttributes(id: string, attributes: any): Promise<any | null> {
     try {
       await prisma.fighterAttributes.update({
         where: { fighterId: id },
@@ -336,8 +334,8 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
-    } catch (error) {
+      return fighter
+    } catch (error: any) {
       if (error.code === 'P2025') {
         throw notFound('Fighter')
       }
@@ -362,7 +360,7 @@ export class FighterService {
     }
   }
 
-  async retireFighter(id: string): Promise<Fighter | null> {
+  async retireFighter(id: string): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.update({
         where: { id },
@@ -376,8 +374,8 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
-    } catch (error) {
+      return fighter
+    } catch (error: any) {
       if (error.code === 'P2025') {
         throw notFound('Fighter')
       }
@@ -385,7 +383,7 @@ export class FighterService {
     }
   }
 
-  async activateFighter(id: string): Promise<Fighter | null> {
+  async activateFighter(id: string): Promise<any | null> {
     try {
       const fighter = await prisma.fighter.update({
         where: { id },
@@ -399,8 +397,8 @@ export class FighterService {
         }
       })
 
-      return fighter as Fighter
-    } catch (error) {
+      return fighter
+    } catch (error: any) {
       if (error.code === 'P2025') {
         throw notFound('Fighter')
       }
@@ -553,7 +551,7 @@ export class FighterService {
     }
   }
 
-  async duplicateFighter(id: string): Promise<Fighter | null> {
+  async duplicateFighter(id: string): Promise<any | null> {
     try {
       const originalFighter = await prisma.fighter.findUnique({
         where: { id },
@@ -579,9 +577,9 @@ export class FighterService {
           isRetired: false,
           isActive: true,
           morale: 75,
-          attributes: {
-            create: originalFighter.attributes
-          },
+          attributes: originalFighter.attributes ? {
+            create: originalFighter.attributes as any
+          } : undefined,
           ...(originalFighter.team && {
             team: {
               create: {
@@ -600,7 +598,7 @@ export class FighterService {
         }
       })
 
-      return duplicatedFighter as Fighter
+      return duplicatedFighter
     } catch (error) {
       throw error
     }

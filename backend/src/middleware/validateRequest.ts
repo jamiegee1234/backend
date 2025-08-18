@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
-import { AnyZodSchema, ZodError } from 'zod'
+import { ZodSchema, ZodError } from 'zod'
 
-export const validateRequest = (schema: AnyZodSchema) => {
+export const validateRequest = (schema: ZodSchema) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       // Validate request body, query, and params
@@ -36,7 +36,7 @@ export const validateRequest = (schema: AnyZodSchema) => {
 }
 
 // Middleware for validating only request body
-export const validateBody = (schema: AnyZodSchema) => {
+export const validateBody = (schema: ZodSchema) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const validatedBody = await schema.parseAsync(req.body)
@@ -61,7 +61,7 @@ export const validateBody = (schema: AnyZodSchema) => {
 }
 
 // Middleware for validating only query parameters
-export const validateQuery = (schema: AnyZodSchema) => {
+export const validateQuery = (schema: ZodSchema) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const validatedQuery = await schema.parseAsync(req.query)
@@ -86,7 +86,7 @@ export const validateQuery = (schema: AnyZodSchema) => {
 }
 
 // Middleware for validating only URL parameters
-export const validateParams = (schema: AnyZodSchema) => {
+export const validateParams = (schema: ZodSchema) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const validatedParams = await schema.parseAsync(req.params)

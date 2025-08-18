@@ -294,13 +294,3 @@ enum NotificationType {
 }
 
 // Indexes for performance
-model _prisma_migrations {
-  id                String   @id
-  checksum          String
-  finished_at       DateTime?
-  migration_name    String
-  logs              String?
-  rolled_back_at    DateTime?
-  started_at        DateTime   @default(now())
-  applied_steps_count Int
-}
